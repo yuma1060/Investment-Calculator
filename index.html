@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Retirement Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #060a0f;
+    --bg2: #0d1117;
+    --bg3: #090d12;
+    --border: #1a2535;
+    --border2: #1e2d3d;
+    --text: #c9dce8;
+    --text2: #7c8fa6;
+    --text3: #3a5068;
+    --text4: #2d3f52;
+    --cyan: #00e5ff;
+    --blue: #38bdf8;
+    --indigo: #818cf8;
+    --pink: #f472b6;
+    --purple: #c084fc;
+    --orange: #fb923c;
+    --red: #f87171;
+    --green: #34d399;
+    --yellow: #fbbf24;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 16px 80px;
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .wrap { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Header */
+  .header { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .header-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(38px,7vw,64px); color: #e0eeff; line-height: .95; letter-spacing: .02em; }
+  .header-title span { color: var(--cyan); }
+  .header-sub { color: var(--text3); font-size: 12px; margin-top: 8px; }
+  .header-right { text-align: right; }
+  .header-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+  .header-nest { font-family: 'JetBrains Mono', monospace; font-size: clamp(22px,4vw,34px); font-weight: 700; color: var(--cyan); }
+  .header-sub2 { font-size: 11px; color: var(--text3); }
+
+  /* Section */
+  .section { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+  .section-pink { border-color: #2d1a35; }
+
+  /* Tag */
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+  .tag-cyan { background: #00e5ff18; color: var(--cyan); border: 1px solid #00e5ff33; }
+  .tag-pink { background: #f472b618; color: var(--pink); border: 1px solid #f472b633; }
+
+  .phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .phase-title { font-weight: 500; font-size: 14px; color: var(--text2); }
+
+  /* Grid */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* Stat card */
+  .stat { padding: 18px 20px; background: var(--bg2); border-radius: 12px; border: 1px solid var(--border2); }
+  .stat-label { font-size: 10px; color: var(--text3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .stat-value { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 20px; line-height: 1.1; }
+  .stat-value.big { font-size: 26px; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* Number input */
+  .input-wrap { margin-bottom: 0; }
+  .input-label { display: block; font-size: 11px; color: var(--text2); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .input-row { display: flex; align-items: center; background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px; overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+  .input-row:focus-within { border-color: #00e5ff44; box-shadow: 0 0 0 2px #00e5ff22; }
+  .input-prefix { padding: 11px 12px; color: var(--text3); font-size: 14px; font-family: 'JetBrains Mono', monospace; border-right: 1px solid var(--border2); background: var(--bg3); flex-shrink: 0; }
+  .input-field { flex: 1; background: transparent; border: none; outline: none; color: #e0eeff; font-size: 15px; padding: 11px 14px; font-family: 'JetBrains Mono', monospace; font-weight: 500; width: 0; }
+  .input-hint { font-size: 10px; color: var(--text3); margin-top: 4px; }
+
+  /* Slider */
+  .slider-wrap { }
+  .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .slider-label { font-size: 11px; color: var(--text2); letter-spacing: .08em; text-transform: uppercase; }
+  .slider-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 18px; }
+  .slider-track { position: relative; height: 6px; background: var(--border2); border-radius: 3px; }
+  .slider-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 3px; pointer-events: none; }
+  .slider-thumb-vis { position: absolute; top: 50%; transform: translate(-50%,-50%); width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--bg3); pointer-events: none; }
+  input[type=range] { position: absolute; top: 50%; transform: translateY(-50%); width: 100%; margin: 0; opacity: 0; cursor: pointer; height: 20px; }
+  .slider-minmax { display: flex; justify-content: space-between; font-size: 10px; color: var(--text4); margin-top: 5px; }
+  .slider-hint { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* Chart */
+  .chart-container { position: relative; }
+  .chart-tooltip {
+    position: absolute; top: 0; background: var(--bg2);
+    border-radius: 10px; padding: 10px 14px; pointer-events: none;
+    z-index: 10; min-width: 140px;
+    box-shadow: 0 4px 24px #00000088;
+    display: none;
+  }
+  .chart-tooltip.visible { display: block; }
+  .tooltip-year { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+  .tooltip-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; }
+  .tooltip-extra { font-size: 10px; color: #4a6080; margin-top: 3px; }
+  .tooltip-pin { font-size: 9px; color: var(--text4); margin-top: 5px; }
+  .chart-svg { width: 100%; overflow: visible; cursor: crosshair; display: block; }
+  .chart-hint { font-size: 10px; color: var(--text4); margin-top: 6px; text-align: center; }
+
+  /* Legend */
+  .legend { display: flex; gap: 20px; margin-top: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+  .legend-dash { width: 24px; height: 2px; border-radius: 1px; flex-shrink: 0; }
+
+  /* Withdrawal quick-pick */
+  .rate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; }
+  .rate-btn { background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; padding: 10px 8px; cursor: pointer; text-align: left; transition: all .2s; }
+  .rate-btn:hover { opacity: .85; }
+  .rate-btn-pct { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 700; margin-bottom: 2px; }
+  .rate-btn-yr { font-size: 10px; color: var(--text2); }
+  .rate-btn-mo { font-size: 9px; color: var(--text3); margin-top: 1px; }
+
+  .section-title { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; }
+  .section-desc { font-size: 11px; color: var(--text4); margin-bottom: 16px; }
+  .spacer { height: 20px; }
+  .spacer-sm { height: 16px; }
+
+  .withdrawal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; flex-wrap: wrap; gap: 8px; }
+  .withdrawal-trend { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; }
+  .withdrawal-trend-label { font-size: 10px; color: var(--text3); }
+
+  .footer { margin-top: 28px; font-size: 11px; color: #1e2d3d; text-align: center; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">RETIREMENT<br><span>CALCULATOR</span></div>
+      <div class="header-sub">Fully adjustable · Accumulation + Drawdown · Hover or click any bar for details</div>
+    </div>
+    <div class="header-right">
+      <div class="header-label">Nest Egg at Retirement</div>
+      <div class="header-nest" id="hdr-nest">$0</div>
+      <div class="header-sub2" id="hdr-today">$0 in today's dollars</div>
+    </div>
+  </div>
+
+  <!-- Phase 1 Inputs -->
+  <div class="section">
+    <div class="phase-header">
+      <span class="tag tag-cyan">Phase 1</span>
+      <span class="phase-title">Accumulation — Building Your Nest Egg</span>
+    </div>
+    <div class="grid2" style="gap:20px">
+      <div class="input-wrap">
+        <label class="input-label">Starting Investment</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input class="input-field" id="inp-start" type="text" inputmode="numeric" value="220,000" />
+        </div>
+        <div class="input-hint">Current portfolio value</div>
+      </div>
+      <div class="input-wrap">
+        <label class="input-label">Monthly Contribution</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input class="input-field" id="inp-monthly" type="text" inputmode="numeric" value="3,000" />
+        </div>
+        <div class="input-hint">Amount added each month</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="slider-wrap" id="sl-years-wrap"></div>
+    <div class="spacer"></div>
+    <div class="slider-wrap" id="sl-return-wrap"></div>
+    <div class="spacer"></div>
+    <div class="slider-wrap" id="sl-inflation-wrap"></div>
+  </div>
+
+  <!-- Accumulation Stats -->
+  <div class="grid2">
+    <div class="stat"><div class="stat-label">Future Nest Egg</div><div class="stat-value big" id="st-nest" style="color:var(--cyan)">$0</div><div class="stat-sub" id="st-nest-sub"></div></div>
+    <div class="stat"><div class="stat-label">Your Contributions</div><div class="stat-value" id="st-contrib" style="color:var(--blue)">$0</div><div class="stat-sub" id="st-contrib-sub"></div></div>
+    <div class="stat"><div class="stat-label">Starting $ Grows To</div><div class="stat-value" id="st-fvstart" style="color:var(--indigo)">$0</div><div class="stat-sub">From your initial investment</div></div>
+    <div class="stat"><div class="stat-label">Investment Gains</div><div class="stat-value" id="st-gains" style="color:var(--green)">$0</div><div class="stat-sub">Compounding working for you</div></div>
+  </div>
+
+  <!-- Accumulation Chart -->
+  <div class="section">
+    <div class="section-title">Portfolio Growth — Accumulation Phase</div>
+    <div class="section-desc">Each bar = portfolio value at end of that year</div>
+    <div class="chart-container" id="chart-accum-wrap">
+      <div class="chart-tooltip" id="tip-accum">
+        <div class="tooltip-year" id="tip-accum-yr"></div>
+        <div class="tooltip-val" id="tip-accum-val" style="color:var(--cyan)"></div>
+        <div class="tooltip-extra" id="tip-accum-extra"></div>
+        <div class="tooltip-pin" id="tip-accum-pin"></div>
+      </div>
+      <svg class="chart-svg" id="chart-accum" viewBox="0 0 500 188"></svg>
+    </div>
+    <div class="chart-hint">↖ hover or click any bar to see the exact value</div>
+    <div class="legend"><div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>Portfolio value (end of year)</div></div>
+  </div>
+
+  <!-- Phase 2 Inputs -->
+  <div class="section section-pink">
+    <div class="phase-header">
+      <span class="tag tag-pink">Phase 2</span>
+      <span class="phase-title">Drawdown — Living Off Your Nest Egg</span>
+    </div>
+    <div class="slider-wrap" id="sl-withdrawal-wrap"></div>
+    <div class="spacer"></div>
+    <div class="slider-wrap" id="sl-retyears-wrap"></div>
+  </div>
+
+  <!-- Retirement Stats -->
+  <div class="grid2">
+    <div class="stat"><div class="stat-label">Year 1 Withdrawal</div><div class="stat-value big" id="st-wd" style="color:var(--pink)">$0</div><div class="stat-sub" id="st-wd-sub"></div></div>
+    <div class="stat"><div class="stat-label">Year 1 Monthly Income</div><div class="stat-value" id="st-mo" style="color:var(--orange)">$0</div><div class="stat-sub" id="st-mo-sub"></div></div>
+    <div class="stat"><div class="stat-label">Portfolio Trend</div><div class="stat-value" id="st-trend" style="font-size:18px">—</div><div class="stat-sub" id="st-trend-sub"></div></div>
+    <div class="stat"><div class="stat-label">Withdrawal Rate Check</div><div class="stat-value" id="st-wdcheck">—</div><div class="stat-sub" id="st-wdcheck-sub"></div></div>
+  </div>
+
+  <!-- Portfolio Balance Chart -->
+  <div class="section section-pink">
+    <div class="section-title">Portfolio Balance — Retirement Drawdown</div>
+    <div class="section-desc">Each bar = remaining balance at end of that retirement year</div>
+    <div class="chart-container" id="chart-retire-wrap">
+      <div class="chart-tooltip" id="tip-retire">
+        <div class="tooltip-year" id="tip-retire-yr"></div>
+        <div class="tooltip-val" id="tip-retire-val" style="color:var(--pink)"></div>
+        <div class="tooltip-extra" id="tip-retire-extra"></div>
+        <div class="tooltip-pin" id="tip-retire-pin"></div>
+      </div>
+      <svg class="chart-svg" id="chart-retire" viewBox="0 0 500 188"></svg>
+    </div>
+    <div class="chart-hint">↖ hover or click any bar · color shifts as portfolio changes</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--pink)"></div>&gt;90% of nest egg</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>50–90% remaining</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--indigo)"></div>&lt;50% remaining</div>
+    </div>
+  </div>
+
+  <!-- Withdrawal Quick-Pick -->
+  <div class="section">
+    <div class="section-title" style="margin-bottom:16px">Withdrawal Rate Quick-Pick</div>
+    <div class="rate-grid" id="rate-grid"></div>
+  </div>
+
+  <!-- Annual Withdrawals Chart -->
+  <div class="section">
+    <div class="withdrawal-header">
+      <div>
+        <div class="section-title">Annual Withdrawals Over Retirement</div>
+        <div id="wd-desc" style="font-size:11px;color:var(--text4);margin-top:4px"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="withdrawal-trend" id="wd-trend"></div>
+        <div class="withdrawal-trend-label">withdrawals over time</div>
+      </div>
+    </div>
+    <div class="spacer-sm"></div>
+    <div class="chart-container" id="chart-wd-wrap">
+      <div class="chart-tooltip" id="tip-wd">
+        <div class="tooltip-year" id="tip-wd-yr"></div>
+        <div class="tooltip-val" id="tip-wd-val" style="color:var(--orange)"></div>
+        <div class="tooltip-extra" id="tip-wd-extra"></div>
+        <div class="tooltip-pin" id="tip-wd-pin"></div>
+      </div>
+      <svg class="chart-svg" id="chart-wd" viewBox="0 0 500 188"></svg>
+    </div>
+    <div class="chart-hint">↖ hover or click any bar · shows annual amount + % change vs year 1</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Growing (above Yr 1)</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Declining (below Yr 1)</div>
+      <div class="legend-item"><div class="legend-dash" style="background:var(--yellow)"></div>Year 1 baseline</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    For illustrative purposes only. Does not account for taxes, fees, or sequence-of-returns risk.<br>
+    Past market performance does not guarantee future results. Consult a financial advisor.
+  </div>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+const state = {
+  startAmount: 220000,
+  monthly: 3000,
+  years: 15,
+  returnRate: 7,
+  inflationRate: 3,
+  withdrawalRate: 4,
+  retirementYears: 30,
+};
+
+// ── Formatters ───────────────────────────────────────────────────────────────
+const fmt = n => isNaN(n) || !isFinite(n) ? '$0' : n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const fmtPct = n => `${Number(n).toFixed(1)}%`;
+const fmtY = n => n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n/1e3)}K` : `${Math.round(n)}`;
+
+// ── Calc ─────────────────────────────────────────────────────────────────────
+function calculate() {
+  const { startAmount, monthly, years, returnRate, inflationRate, withdrawalRate, retirementYears } = state;
+  const r = returnRate / 100 / 12;
+  const months = years * 12;
+  const fvStart = startAmount * Math.pow(1 + r, months);
+  const fvContribs = r === 0 ? monthly * months : monthly * ((Math.pow(1 + r, months) - 1) / r);
+  const nest = fvStart + fvContribs;
+  const totalContributed = monthly * months;
+  const gains = nest - startAmount - totalContributed;
+  const inflFactor = Math.pow(1 + inflationRate / 100, years);
+  const nestToday = nest / inflFactor;
+  const annualWithdrawal = nest * (withdrawalRate / 100);
+  const annualWithdrawalToday = annualWithdrawal / inflFactor;
+  const monthlyWithdrawal = annualWithdrawal / 12;
+  const rRetire = returnRate / 100 / 12;
+
+  const chartAccum = [];
+  let bal = startAmount;
+  for (let m = 1; m <= months; m++) {
+    bal = bal * (1 + r) + monthly;
+    if (m % 12 === 0) chartAccum.push({ label: `Yr ${m/12}`, value: bal });
+  }
+
+  const chartRetire = [];
+  const chartWithdrawn = [];
+  let rBal = nest;
+  for (let yr = 1; yr <= retirementYears; yr++) {
+    const thisYearWithdrawal = rBal * (withdrawalRate / 100);
+    const thisMonthWithdraw = thisYearWithdrawal / 12;
+    let yearlyWithdrawn = 0;
+    for (let m = 0; m < 12; m++) {
+      const grown = rBal * (1 + rRetire);
+      const actual = Math.max(0, Math.min(thisMonthWithdraw, grown));
+      rBal = Math.max(0, grown - actual);
+      yearlyWithdrawn += actual;
+    }
+    chartRetire.push({ label: `Yr ${yr}`, value: rBal });
+    chartWithdrawn.push({ label: `Yr ${yr}`, withdrawn: yearlyWithdrawn });
+  }
+
+  const netAnnualRate = returnRate / 100 - withdrawalRate / 100;
+  const yearsLast = netAnnualRate >= 0 ? Infinity : Math.ceil(-Math.log(0.01) / Math.abs(netAnnualRate));
+
+  return { nest, nestToday, fvStart, fvContribs, gains, totalContributed,
+           annualWithdrawal, annualWithdrawalToday, monthlyWithdrawal,
+           yearsLast, chartAccum, chartRetire, chartWithdrawn };
+}
+
+// ── SVG Bar Chart ─────────────────────────────────────────────────────────────
+const W = 500, H = 160, PAD = 28;
+
+function buildChart(svgEl, data, valKey, labelKey, getBarColor, tooltipEl, tipYrEl, tipValEl, tipExtraEl, tipPinEl, tipColor, extraFn, baselineVal, baselineLabel) {
+  const n = data.length;
+  const maxVal = Math.max(...data.map(d => d[valKey]), baselineVal ?? 0, 1) * 1.1;
+  const gap = Math.max(1, Math.min(4, W / n * 0.15));
+  const bw = Math.max(3, (W - gap * (n - 1)) / n);
+  const step = bw + gap;
+
+  let pinnedIdx = null;
+  let hoveredIdx = null;
+
+  // Build SVG content
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  function make(tag, attrs = {}) {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  svgEl.setAttribute('viewBox', `0 0 ${W} ${H + PAD}`);
+  svgEl.innerHTML = '';
+
+  // Defs
+  const defs = make('defs');
+  svgEl.appendChild(defs);
+
+  // Grid
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+    const line = make('line', { x1: 0, y1: H * f, x2: W, y2: H * f, stroke: '#111c2b', 'stroke-width': 1 });
+    svgEl.appendChild(line);
+    const txt = make('text', { x: -6, y: H * f + 4, fill: '#2d3f52', 'font-size': 9, 'text-anchor': 'end' });
+    txt.textContent = fmtY(maxVal * (1 - f));
+    svgEl.appendChild(txt);
+  });
+
+  // Baseline
+  if (baselineVal != null) {
+    const by = H - (baselineVal / maxVal) * H;
+    const bl = make('line', { x1: 0, y1: by, x2: W, y2: by, stroke: '#fbbf24', 'stroke-width': 1.5, 'stroke-dasharray': '5 3' });
+    svgEl.appendChild(bl);
+    const bt = make('text', { x: W + 4, y: by + 4, fill: '#fbbf24', 'font-size': 8 });
+    bt.textContent = baselineLabel ?? 'Base';
+    svgEl.appendChild(bt);
+  }
+
+  // Bars group
+  const barGroup = make('g');
+  const clipId = 'clip-' + Math.random().toString(36).slice(2);
+  const clipPath = make('clipPath', { id: clipId });
+  const clipRect = make('rect', { x: 0, y: 0, width: W, height: H });
+  clipPath.appendChild(clipRect);
+  defs.appendChild(clipPath);
+  barGroup.setAttribute('clip-path', `url(#${clipId})`);
+  svgEl.appendChild(barGroup);
+
+  // Highlight rects + bars
+  const highlights = [];
+  const bars = [];
+
+  data.forEach((d, i) => {
+    const val = d[valKey];
+    const bh = Math.max(2, (val / maxVal) * H);
+    const x = i * step;
+    const y = H - bh;
+
+    const hl = make('rect', { x, y: 0, width: bw, height: H, fill: '#ffffff08', opacity: 0 });
+    barGroup.appendChild(hl);
+    highlights.push(hl);
+
+    const bar = make('rect', { x, y, width: bw, height: bh, fill: getBarColor(d, i), rx: Math.min(3, bw / 3), opacity: 1 });
+    barGroup.appendChild(bar);
+    bars.push(bar);
+  });
+
+  // X labels
+  const showEvery = n <= 20 ? 1 : n <= 40 ? 5 : 10;
+  data.forEach((d, i) => {
+    if (i % showEvery !== 0 && i !== n - 1) return;
+    const t = make('text', { x: i * step + bw / 2, y: H + 18, fill: '#2d3f52', 'font-size': 9, 'text-anchor': 'middle' });
+    t.textContent = d[labelKey];
+    t.dataset.idx = i;
+    svgEl.appendChild(t);
+  });
+
+  function updateActive(idx) {
+    highlights.forEach((h, i) => h.setAttribute('opacity', i === idx ? 1 : 0));
+    bars.forEach((b, i) => {
+      b.setAttribute('opacity', idx !== null && i !== idx ? 0.35 : 1);
+    });
+    // Update x-label colors
+    svgEl.querySelectorAll('text[data-idx]').forEach(t => {
+      const ti = parseInt(t.dataset.idx);
+      t.setAttribute('fill', ti === idx ? tipColor : '#2d3f52');
+      t.setAttribute('font-weight', ti === idx ? '700' : '400');
+    });
+
+    if (idx !== null && data[idx]) {
+      const d = data[idx];
+      const barX = idx * step + bw / 2;
+      const leftPct = barX / W * 100;
+      const containerW = svgEl.parentElement.offsetWidth || 600;
+      const tipW = 150;
+      const rawLeft = leftPct / 100 * containerW - 70;
+      const clampedLeft = Math.max(0, Math.min(rawLeft, containerW - tipW));
+
+      tooltipEl.style.left = clampedLeft + 'px';
+      tooltipEl.style.borderColor = tipColor + '55';
+      tooltipEl.style.boxShadow = `0 4px 24px #00000088, 0 0 0 1px ${tipColor}22`;
+      tipYrEl.textContent = d[labelKey];
+      tipValEl.textContent = fmt(d[valKey]);
+      if (tipExtraEl && extraFn) tipExtraEl.textContent = extraFn(d);
+      if (tipPinEl) tipPinEl.textContent = pinnedIdx === idx ? 'click again to unpin' : '';
+      tooltipEl.classList.add('visible');
+      svgEl.style.marginTop = '70px';
+    } else {
+      tooltipEl.classList.remove('visible');
+      svgEl.style.marginTop = '0';
+    }
+  }
+
+  svgEl.addEventListener('mousemove', e => {
+    if (pinnedIdx !== null) return;
+    const rect = svgEl.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * W;
+    const idx = Math.floor(x / step);
+    hoveredIdx = (idx >= 0 && idx < n) ? idx : null;
+    updateActive(hoveredIdx);
+  });
+
+  svgEl.addEventListener('mouseleave', () => {
+    if (pinnedIdx !== null) return;
+    hoveredIdx = null;
+    updateActive(null);
+  });
+
+  svgEl.addEventListener('click', e => {
+    const rect = svgEl.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * W;
+    const idx = Math.floor(x / step);
+    if (idx >= 0 && idx < n) {
+      pinnedIdx = pinnedIdx === idx ? null : idx;
+      updateActive(pinnedIdx);
+    }
+  });
+
+  // Touch support
+  svgEl.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const touch = e.touches[0];
+    const rect = svgEl.getBoundingClientRect();
+    const x = (touch.clientX - rect.left) / rect.width * W;
+    const idx = Math.floor(x / step);
+    if (idx >= 0 && idx < n) {
+      pinnedIdx = pinnedIdx === idx ? null : idx;
+      updateActive(pinnedIdx);
+    }
+  }, { passive: false });
+}
+
+// ── Sliders ───────────────────────────────────────────────────────────────────
+function makeSlider(containerId, key, label, min, max, step, color, formatFn, hint) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = `
+    <div class="slider-header">
+      <span class="slider-label">${label}</span>
+      <span class="slider-val" id="slv-${key}" style="color:${color}">${formatFn(state[key])}</span>
+    </div>
+    <div class="slider-track" id="slt-${key}">
+      <div class="slider-fill" id="slf-${key}" style="background:linear-gradient(90deg,${color}88,${color})"></div>
+      <input type="range" id="sli-${key}" min="${min}" max="${max}" step="${step}" value="${state[key]}" />
+      <div class="slider-thumb-vis" id="slth-${key}" style="background:${color};box-shadow:0 0 8px ${color}88"></div>
+    </div>
+    <div class="slider-minmax"><span>${formatFn(min)}</span><span>${formatFn(max)}</span></div>
+    ${hint ? `<div class="slider-hint">${hint}</div>` : ''}
+  `;
+
+  function updateSliderUI(val) {
+    const pct = ((val - min) / (max - min)) * 100;
+    document.getElementById(`slf-${key}`).style.width = pct + '%';
+    document.getElementById(`slth-${key}`).style.left = pct + '%';
+    document.getElementById(`slv-${key}`).textContent = formatFn(val);
+  }
+
+  updateSliderUI(state[key]);
+
+  document.getElementById(`sli-${key}`).addEventListener('input', e => {
+    state[key] = +e.target.value;
+    updateSliderUI(state[key]);
+    render();
+  });
+}
+
+// ── Number inputs ─────────────────────────────────────────────────────────────
+function setupNumberInput(id, key) {
+  const inp = document.getElementById(id);
+  inp.addEventListener('focus', () => { inp.value = String(state[key]); });
+  inp.addEventListener('blur', () => {
+    const v = parseFloat(inp.value.replace(/,/g, ''));
+    if (!isNaN(v) && v >= 0) { state[key] = v; render(); }
+    inp.value = state[key].toLocaleString('en-US');
+  });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+}
+
+// ── Withdrawal rate buttons ───────────────────────────────────────────────────
+function buildRateGrid(nest) {
+  const grid = document.getElementById('rate-grid');
+  grid.innerHTML = '';
+  [1,2,3,4,5,6,7,8,9,10].forEach(rate => {
+    const annual = nest * (rate / 100);
+    const isActive = Math.abs(rate - state.withdrawalRate) < 0.05;
+    const color = rate <= 3 ? '#34d399' : rate <= 4 ? '#6ee7b7' : rate <= 5 ? '#fbbf24' : rate <= 7 ? '#fb923c' : '#f87171';
+    const btn = document.createElement('div');
+    btn.className = 'rate-btn';
+    btn.style.background = isActive ? color + '15' : 'var(--bg3)';
+    btn.style.borderColor = isActive ? color : 'var(--border2)';
+    btn.innerHTML = `
+      <div class="rate-btn-pct" style="color:${color}">${rate}%</div>
+      <div class="rate-btn-yr">${fmt(annual)}/yr</div>
+      <div class="rate-btn-mo">${fmt(annual/12)}/mo</div>
+    `;
+    btn.addEventListener('click', () => {
+      state.withdrawalRate = rate;
+      const sli = document.getElementById('sli-withdrawalRate');
+      if (sli) { sli.value = rate; sli.dispatchEvent(new Event('input')); }
+      else render();
+    });
+    grid.appendChild(btn);
+  });
+}
+
+// ── Main render ───────────────────────────────────────────────────────────────
+function render() {
+  const c = calculate();
+
+  // Header
+  document.getElementById('hdr-nest').textContent = fmt(c.nest);
+  document.getElementById('hdr-today').textContent = `${fmt(c.nestToday)} in today's dollars`;
+
+  // Accum stats
+  document.getElementById('st-nest').textContent = fmt(c.nest);
+  document.getElementById('st-nest-sub').textContent = `${fmt(c.nestToday)} today's $`;
+  document.getElementById('st-contrib').textContent = fmt(c.totalContributed);
+  document.getElementById('st-contrib-sub').textContent = `${fmt(state.monthly)}/mo × ${state.years * 12} months`;
+  document.getElementById('st-fvstart').textContent = fmt(c.fvStart);
+  document.getElementById('st-gains').textContent = fmt(c.gains);
+
+  // Retirement stats
+  document.getElementById('st-wd').textContent = fmt(c.annualWithdrawal);
+  document.getElementById('st-wd-sub').textContent = `${fmt(c.annualWithdrawalToday)} in today's $`;
+  document.getElementById('st-mo').textContent = fmt(c.monthlyWithdrawal);
+  document.getElementById('st-mo-sub').textContent = `At ${state.withdrawalRate}% of nest egg`;
+
+  const trending = c.yearsLast === Infinity;
+  const trendEl = document.getElementById('st-trend');
+  trendEl.textContent = trending ? 'Growing ↑' : 'Declining';
+  trendEl.style.color = trending ? 'var(--green)' : 'var(--yellow)';
+  document.getElementById('st-trend-sub').textContent = trending ? 'Returns exceed withdrawal rate' : 'Returns below withdrawal rate';
+
+  const wr = state.withdrawalRate;
+  const wdCheck = document.getElementById('st-wdcheck');
+  const wdCheckSub = document.getElementById('st-wdcheck-sub');
+  wdCheck.textContent = fmtPct(wr);
+  if (wr <= 4) { wdCheck.style.color = 'var(--green)'; wdCheckSub.textContent = '✓ Historically sustainable'; }
+  else if (wr <= 5) { wdCheck.style.color = 'var(--yellow)'; wdCheckSub.textContent = '⚠ Borderline — monitor'; }
+  else { wdCheck.style.color = 'var(--red)'; wdCheckSub.textContent = '✗ High risk of depletion'; }
+
+  // Withdrawal desc
+  document.getElementById('wd-desc').textContent = `${state.withdrawalRate}% of that year's balance · rises when portfolio grows, falls when it shrinks`;
+  const wdTrend = document.getElementById('wd-trend');
+  wdTrend.textContent = trending ? 'Growing ↑' : 'Declining ↓';
+  wdTrend.style.color = trending ? 'var(--green)' : 'var(--yellow)';
+
+  // Rate grid
+  buildRateGrid(c.nest);
+
+  // Charts
+  const firstWithdrawn = c.chartWithdrawn[0]?.withdrawn ?? c.annualWithdrawal;
+
+  buildChart(
+    document.getElementById('chart-accum'),
+    c.chartAccum, 'value', 'label',
+    () => '#00e5ffcc',
+    document.getElementById('tip-accum'),
+    document.getElementById('tip-accum-yr'),
+    document.getElementById('tip-accum-val'),
+    document.getElementById('tip-accum-extra'),
+    document.getElementById('tip-accum-pin'),
+    '#00e5ff',
+    d => `${fmt(d.value)} portfolio value`,
+    null, null
+  );
+
+  buildChart(
+    document.getElementById('chart-retire'),
+    c.chartRetire, 'value', 'label',
+    (d) => { const pct = d.value / c.nest; return pct > 0.9 ? '#f472b6cc' : pct > 0.5 ? '#c084fccc' : '#818cf8cc'; },
+    document.getElementById('tip-retire'),
+    document.getElementById('tip-retire-yr'),
+    document.getElementById('tip-retire-val'),
+    document.getElementById('tip-retire-extra'),
+    document.getElementById('tip-retire-pin'),
+    '#f472b6',
+    d => `${((d.value / c.nest) * 100).toFixed(1)}% of original nest egg`,
+    null, null
+  );
+
+  buildChart(
+    document.getElementById('chart-wd'),
+    c.chartWithdrawn, 'withdrawn', 'label',
+    (d) => d.withdrawn >= firstWithdrawn ? '#fb923ccc' : '#f87171cc',
+    document.getElementById('tip-wd'),
+    document.getElementById('tip-wd-yr'),
+    document.getElementById('tip-wd-val'),
+    document.getElementById('tip-wd-extra'),
+    document.getElementById('tip-wd-pin'),
+    '#fb923c',
+    d => `${fmt(d.withdrawn / 12)}/mo · ${((d.withdrawn / firstWithdrawn - 1) * 100).toFixed(1)}% vs Yr 1`,
+    firstWithdrawn, 'Yr 1'
+  );
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+makeSlider('sl-years-wrap',     'years',          'Years Until Retirement',       1,  40,  1,    '#00e5ff', v => `${v} yrs`,  "How long you'll keep contributing");
+makeSlider('sl-return-wrap',    'returnRate',      'Expected Annual Return',       0,  50,  0.25, '#38bdf8', fmtPct,           'Historical S&P 500 ≈ 10%, diversified ≈ 6–8%');
+makeSlider('sl-inflation-wrap', 'inflationRate',   'Inflation Rate',               0,   8,  0.25, '#818cf8', fmtPct,           'US avg ≈ 3%');
+makeSlider('sl-withdrawal-wrap','withdrawalRate',  'Withdrawal Rate',              1,  10,  0.1,  '#f472b6', fmtPct,           "4% = classic 'safe' rate. Applied to that year's actual balance.");
+makeSlider('sl-retyears-wrap',  'retirementYears', 'Retirement Duration to Model', 5,  50,  1,    '#fb923c', v => `${v} yrs`,  'How many years to show in drawdown charts');
+
+setupNumberInput('inp-start',   'startAmount');
+setupNumberInput('inp-monthly', 'monthly');
+
+render();
+</script>
+</body>
+</html>
